@@ -261,4 +261,88 @@ input[type="text"]:focus {
 #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--success); color: #06281e; font-weight: 800; padding: 12px 22px; border-radius: 999px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); transition: transform 0.25s ease; z-index: 99; }
 #toast.show { transform: translateX(-50%) translateY(0); }
 
+/* ============================================================
+   MODAL DE SUGESTÕES
+   ============================================================ */
+.modal { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.modal-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); }
+.modal-card { position: relative; width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; box-shadow: 0 25px 60px -20px rgba(0,0,0,0.8); animation: modalIn 0.25s ease; }
+@keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+.modal-header { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; border-bottom: 1px solid var(--border); }
+.modal-header h2 { font-size: 1.15rem; font-weight: 800; }
+.modal-close { background: none; border: none; color: var(--muted); font-size: 1.4rem; cursor: pointer; line-height: 1; padding: 4px; }
+.modal-close:hover { color: var(--text); }
+.modal-body { padding: 20px; }
+.suggest-type-row { display: flex; gap: 16px; }
+.suggest-type-label { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--text); cursor: pointer; }
+.modal-footer { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 20px; border-top: 1px solid var(--border); }
+
+/* ============================================================
+   VOTAÇÃO A-Z — FEEDBACK VISUAL & TEMPORIZADOR
+   ============================================================ */
+.option-btn.selected-winner {
+  border-color: var(--success);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), var(--bg));
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25), 0 14px 28px -16px rgba(16, 185, 129, 0.3);
+  transform: translateY(-3px);
+}
+.option-btn.selected-winner .opt-name { color: var(--success); }
+
+.option-btn.voting-disabled { pointer-events: none; opacity: 0.6; }
+
+.vote-progress-bar {
+  position: absolute; bottom: 0; left: 0; height: 4px; border-radius: 0 0 14px 14px;
+  background: linear-gradient(90deg, var(--success), #34d399); opacity: 0; transform-origin: left center;
+  transition: opacity 0.25s ease, width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.option-btn.has-votes .vote-progress-bar { opacity: 1; }
+
+.vote-percent-badge {
+  position: absolute; top: 10px; right: 10px;
+  background: rgba(11, 14, 23, 0.9); color: var(--success);
+  font-weight: 900; font-size: 0.8rem; padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--success); box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+  opacity: 0; transform: scale(0.8) translateY(-4px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.option-btn.has-votes .vote-percent-badge { opacity: 1; transform: scale(1) translateY(0); }
+
+.custom-choice-result {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), var(--surface));
+  border: 2px solid var(--success); border-radius: 16px; padding: 16px 20px;
+  text-align: center; margin-top: 16px; animation: fadeIn 0.3s ease;
+}
+.custom-choice-result .label { color: var(--success); font-weight: 800; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+.custom-choice-result .value { color: var(--text); font-weight: 900; font-size: 1.1rem; }
+
+/* Barrinha de contagem regressiva (3s) */
+.countdown-bar-wrap {
+  position: relative; width: 100%; height: 6px; background: var(--surface);
+  border-radius: 999px; overflow: hidden; margin-top: 18px;
+}
+.countdown-bar {
+  height: 100%; width: 100%; background: linear-gradient(90deg, var(--success), var(--accent));
+  transform-origin: left center; transform: scaleX(1);
+}
+.countdown-bar.running { animation: countdownLinear 3s linear forwards; }
+@keyframes countdownLinear { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* Progress bars do header A-Z (extra para visualização dos 3s) */
+.progress-wrap .progress-bar { position: relative; }
+.progress-wrap .progress-bar::after {
+  content: ""; position: absolute; top: 0; right: 0; height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--danger), #f87171);
+  animation: countdownLinear 3s linear forwards; opacity: 0;
+}
+.progress-wrap.voting-active .progress-bar::after { opacity: 1; }
+
+/* ============================================================
+   RESPONSIVIDADE DO MODAL
+   ============================================================ */
+@media (max-width: 480px) {
+  .modal-card { margin: 10px; border-radius: 16px; }
+  .modal-body { padding: 16px; }
+  .suggest-type-row { flex-direction: column; gap: 8px; }
+}
+
 .opt-img { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; border-radius: 10px; object-fit: cover; background: var(--surface); margin: 0; }

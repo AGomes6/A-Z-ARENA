@@ -13,7 +13,9 @@ let state = {
   matchIndex: 0,
   semifinalists: [],
   runnerUp: null,
-  champion: null
+  champion: null,
+  locked: false, // fase A-Z: trava cliques/votos durante a exibição do resultado
+  advanceTimer: null
 };
 // Resolve o caminho da imagem de um item.
 // Se o item tiver img definido no banco, usa-o. Caso contrário,
@@ -38,6 +40,80 @@ function resolveImg(themeName, opt) {
   const folder = THEME_FOLDER[themeName];
   if (!folder) return "assets/placeholders/placeholder.svg";
   return `assets/images/${folder}/${slugify(opt.nome)}.jpg`;
+}
+
+// ----------------------------------------------------------------------------
+// helpers de voto (percentuais locais em modo offline)
+// ----------------------------------------------------------------------------
+const VOTE_STORAGE_KEY = "az-arena-local-votes-v1";
+const SUGGESTION_LIMIT_PER_DAY = 10;
+
+function voteCountsKey(themeName, letter) {
+  return `${slugify(themeName)}::${letter}`;
+}
+
+function loadLocalVoteCounts() {
+  try {
+    const raw = localStorage.getItem(VOTE_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveLocalVoteCounts(counts) {
+  try {
+    localStorage.setItem(VOTE_STORAGE_KEY, JSON.stringify(counts));
+  } catch (e) {
+    // armazenamento indisponível: segue apenas em memória
+  }
+}
+
+function getLocalVoteCounts(themeName, letter) {
+  const key = voteCountsKey(themeName, letter);
+  const counts = loadLocalVoteCounts()[key] || {};
+  return counts && typeof counts === "object" ? counts : {};
+}
+
+function bumpLocalVoteCount(themeName, letter, itemSlug) {
+  const all = loadLocalVoteCounts();
+  const key = voteCountsKey(themeName, letter);
+  const counts = all[key] && typeof all[key] === "object" ? all[key] : {};
+  counts[itemSlug] = (Number(counts[itemSlug]) || 0) + 1;
+  all[key] = counts;
+  saveLocalVoteCounts(all);
+  return counts;
+}
+
+function getSuggestionCountToday() {
+  const today = new Date().toISOString().slice(0, 10);
+  try {
+    const parsed = JSON.parse(localStorage.getItem("az-arena-suggestion-counts") || "{}");
+    const entry = parsed[today];
+    return entry && entry.date === today ? Number(entry.count) || 0 : 0;
+  } catch (e) {
+    return 0;
+  }
+}
+
+function bumpSuggestionCount() {
+  const today = new Date().toISOString().slice(0, 10);
+  try {
+    const parsed = JSON.parse(localStorage.getItem("az-arena-suggestion-counts") || "{}");
+    parsed[today] = { date: today, count: (Number(parsed[today]?.count) || 0) + 1 };
+    localStorage.setItem("az-arena-suggestion-counts", JSON.stringify(parsed));
+  } catch (e) {
+    // ignora se o armazenamento estiver indisponível
+  }
+}
+
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  window.clearTimeout(toast._hideTimer);
+  toast._hideTimer = window.setTimeout(() => toast.classList.remove("show"), 2600);
 }
 
 // Inicialização da Tela de Temas
@@ -69,6 +145,10 @@ function startCustomTheme() {
 }
 
 function startGame(themeName, isCustom) {
+  if (state.advanceTimer) {
+    window.clearTimeout(state.advanceTimer);
+    state.advanceTimer = null;
+  }
   state = {
     themeName,
     isCustomTheme: isCustom,
@@ -81,7 +161,9 @@ function startGame(themeName, isCustom) {
     matchIndex: 0,
     semifinalists: [],
     runnerUp: null,
-    champion: null
+    champion: null,
+    locked: false,
+    advanceTimer: null
   };
   document.getElementById("headerThemeBadge").textContent = themeName;
   renderLetterStep();
@@ -99,8 +181,46 @@ function renderLetterStep() {
 
   document.getElementById("currentLetterBox").textContent = letter;
   document.getElementById("inlineLetter").textContent = letter;
-  document.getElementById("customOptionInput").value = state.selections[letter] || "";
+
+  // limpa qualquer votação/temporizador pendente da letra anterior
+  if (state.advanceTimer) {
+    window.clearTimeout(state.advanceTimer);
+    state.advanceTimer = null;
+  }
+  state.locked = false;
+  const stageWrap = document.querySelector("#screen-az .progress-wrap");
+  if (stageWrap) stageWrap.classList.remove("voting-active");
+  const choiceBox = document.getElementById("customChoiceResult");
+  if (choiceBox) choiceBox.style.display = "none";
+  const countdownWrap = document.getElementById("voteCountdownWrap");
+  if (countdownWrap) countdownWrap.style.display = "none";
+  const countdownBar = document.getElementById("voteCountdownBar");
+  if (countdownBar) countdownBar.classList.remove("running");
+
+  const currentSelection = state.selections[letter];
+  const customInput = document.getElementById("customOptionInput");
+  customInput.disabled = false;
+  customInput.value = currentSelection ? itemNameOf(currentSelection) : "";
+  const suggestCheckbox = document.getElementById("suggestCustomItem");
+  if (suggestCheckbox) suggestCheckbox.checked = false;
+  const customBtn = document.getElementById("btnCustomOption");
+  if (customBtn) customBtn.disabled = false;
+  const skipBtn = document.getElementById("btnSkipLetter");
+  if (skipBtn) skipBtn.disabled = false;
   document.getElementById("btnPrevLetter").style.visibility = state.letterIdx === 0 ? "hidden" : "visible";
+  document.getElementById("btnPrevLetter").disabled = false;
+
+  // popula o seletor de letra do modal de sugestões (uma única vez)
+  const suggestLetterSel = document.getElementById("suggestLetter");
+  if (suggestLetterSel && !suggestLetterSel.dataset.filled) {
+    ALPHABET.forEach(l => {
+      const option = document.createElement("option");
+      option.value = l;
+      option.textContent = l;
+      suggestLetterSel.appendChild(option);
+    });
+    suggestLetterSel.dataset.filled = "1";
+  }
 
   const grid = document.getElementById("optionsGrid");
   grid.innerHTML = "";
@@ -110,16 +230,19 @@ function renderLetterStep() {
     opts.forEach(opt => {
       const btn = document.createElement("button");
       btn.className = "option-btn";
-      const isPicked = state.selections[letter] === opt;
-      if (isPicked) btn.style.borderColor = "var(--success)";
+      btn.dataset.slug = slugify(opt.nome);
+      const isPicked = currentSelection && itemNameOf(currentSelection) === opt.nome;
+      if (isPicked) btn.classList.add("selected-winner");
 
       // Resolve o caminho da imagem de um item.
       const imgPath = resolveImg(state.themeName, opt);
 
       btn.innerHTML = `
-        <img src="${imgPath}" alt="${opt.nome}" loading="lazy" class="opt-img" onerror="this.onerror=null;this.src='assets/placeholders/placeholder.svg'">
+        <img src="${imgPath}" alt="${opt.nome}" class="opt-img" onerror="this.onerror=null;this.src='assets/placeholders/placeholder.svg'">
         <span class="opt-name">${opt.nome}</span>
         <span class="tag-letter">${letter}</span>
+        <div class="vote-progress-bar"></div>
+        <span class="vote-percent-badge">0%</span>
       `;
       btn.onclick = () => selectOption(opt);
       grid.appendChild(btn);
@@ -129,25 +252,152 @@ function renderLetterStep() {
   }
 }
 
-function selectOption(value) {
+function itemNameOf(value) {
+  return typeof value === "string" ? value : value.nome;
+}
+
+function computePercentages(voteCounts, optionSlugs) {
+  const total = optionSlugs.reduce((sum, slug) => sum + (Number(voteCounts[slug]) || 0), 0);
+  if (total <= 0) return optionSlugs.map(() => 0);
+  const raw = optionSlugs.map(slug => ((Number(voteCounts[slug]) || 0) / total) * 100);
+  const floors = raw.map(v => Math.floor(v));
+  let remainder = 100 - floors.reduce((a, b) => a + b, 0);
+  const order = raw.map((v, i) => ({ i, frac: v - Math.floor(v) })).sort((a, b) => b.frac - a.frac);
+  order.forEach(({ i }) => {
+    if (remainder > 0) { floors[i] += 1; remainder -= 1; }
+  });
+  return floors;
+}
+
+function applyVotePercentages(optionSlugs, voteCounts) {
+  const percentages = computePercentages(voteCounts, optionSlugs);
+  document.getElementById("optionsGrid").querySelectorAll(".option-btn").forEach(btn => {
+    const idx = optionSlugs.indexOf(btn.dataset.slug);
+    if (idx === -1) return;
+    const pct = percentages[idx];
+    btn.classList.add("has-votes");
+    const bar = btn.querySelector(".vote-progress-bar");
+    if (bar) bar.style.width = `${pct}%`;
+    const badge = btn.querySelector(".vote-percent-badge");
+    if (badge) badge.textContent = `${pct}%`;
+  });
+  return percentages;
+}
+
+function lockLetterUI() {
+  state.locked = true;
+  document.getElementById("optionsGrid").querySelectorAll(".option-btn").forEach(btn => {
+    btn.classList.add("voting-disabled");
+    btn.disabled = true;
+  });
+  const customInput = document.getElementById("customOptionInput");
+  if (customInput) customInput.disabled = true;
+  const customBtn = document.getElementById("btnCustomOption");
+  if (customBtn) customBtn.disabled = true;
+  const skipBtn = document.getElementById("btnSkipLetter");
+  if (skipBtn) skipBtn.disabled = true;
+  const prevBtn = document.getElementById("btnPrevLetter");
+  if (prevBtn) prevBtn.disabled = true;
+}
+
+async function revealVoteResult(optionSlugs, counts, wasCustomChoice) {
+  applyVotePercentages(optionSlugs, counts);
+  if (wasCustomChoice) {
+    const choiceText = document.getElementById("customOptionInput").value.trim();
+    const choiceBox = document.getElementById("customChoiceResult");
+    const choiceValue = document.getElementById("customChoiceValue");
+    if (choiceBox && choiceValue) {
+      choiceValue.textContent = choiceText;
+      choiceBox.style.display = "";
+    }
+  }
+  const stageWrap = document.querySelector("#screen-az .progress-wrap");
+  if (stageWrap) stageWrap.classList.add("voting-active");
+  const countdownWrap = document.getElementById("voteCountdownWrap");
+  const countdownBar = document.getElementById("voteCountdownBar");
+  if (countdownWrap) countdownWrap.style.display = "";
+  if (countdownBar) {
+    countdownBar.classList.remove("running");
+    void countdownBar.offsetWidth; // reinicia a animação CSS
+    countdownBar.classList.add("running");
+  }
+  await new Promise(resolve => {
+    state.advanceTimer = window.setTimeout(resolve, 3000);
+  });
+}
+
+async function selectOption(value) {
+  if (state.locked) return;
   const letter = ALPHABET[state.letterIdx];
+  const itemName = itemNameOf(value);
+  const themeName = state.themeName;
+  const isCustomTheme = state.isCustomTheme;
+
+  const opts = (!isCustomTheme && THEMES_DB[themeName] && THEMES_DB[themeName].items)
+    ? THEMES_DB[themeName].items[letter] || []
+    : [];
+  const optionSlugs = opts.map(o => slugify(o.nome));
+  const isOfficial = optionSlugs.includes(slugify(itemName));
+  const alreadyVoted = state.selections[letter] &&
+    itemNameOf(state.selections[letter]) === itemName;
+
   state.selections[letter] = value;
+  lockLetterUI();
+
+  document.getElementById("optionsGrid").querySelectorAll(".option-btn").forEach(btn => {
+    btn.classList.toggle("selected-winner", btn.dataset.slug === slugify(itemName));
+  });
+
+  let counts = getLocalVoteCounts(themeName, letter);
+  if (!alreadyVoted && !isCustomTheme && isOfficial) {
+    if (window.AZFirebase && window.AZFirebase.ready && !window.AZFirebase.offline) {
+      try {
+        await window.AZFirebase.recordVote(themeName, letter, itemName);
+        counts = (await window.AZFirebase.getVotes(themeName, letter)) || counts;
+      } catch (e) {
+        counts = bumpLocalVoteCount(themeName, letter, slugify(itemName));
+      }
+    } else {
+      counts = bumpLocalVoteCount(themeName, letter, slugify(itemName));
+    }
+  }
+
+  await revealVoteResult(optionSlugs, counts, !isOfficial && !isCustomTheme);
   advanceLetter();
 }
 
 function submitCustomOption() {
-  const val = document.getElementById("customOptionInput").value.trim();
+  if (state.locked) return;
+  const input = document.getElementById("customOptionInput");
+  const val = input.value.trim();
   if (!val) return;
+
+  const letter = ALPHABET[state.letterIdx];
+  const checkbox = document.getElementById("suggestCustomItem");
+  if (checkbox && checkbox.checked) {
+    if (getSuggestionCountToday() >= SUGGESTION_LIMIT_PER_DAY) {
+      showToast("Limite de sugestões do dia atingido. Volte amanhã! 🙂");
+    } else {
+      bumpSuggestionCount();
+      if (window.AZFirebase && !window.AZFirebase.offline) {
+        window.AZFirebase.sendSuggestion("new_item", state.themeName, letter, val).catch(() => {});
+      }
+      showToast("Sugestão de item enviada! Obrigado 🙂");
+    }
+    checkbox.checked = false;
+  }
   selectOption(val);
 }
 
 function skipLetter() {
+  if (state.locked) return;
   const letter = ALPHABET[state.letterIdx];
   delete state.selections[letter];
   advanceLetter();
 }
 
 function prevLetter() {
+  if (state.locked) return;
   if (state.letterIdx > 0) {
     state.letterIdx--;
     renderLetterStep();
@@ -161,6 +411,58 @@ function advanceLetter() {
   } else {
     prepareCutPhase();
   }
+}
+
+// ----------------------------------------------------------------------------
+// MODAL DE SUGESTÕES
+// ----------------------------------------------------------------------------
+function openSuggestThemeModal() {
+  const modal = document.getElementById("suggestModal");
+  if (!modal) return;
+  modal.style.display = "";
+  const hint = document.getElementById("suggestModalHint");
+  if (hint) hint.textContent = "Ex: Desenhos dos anos 2000, Times de Futebol, Animes... Se for item, informe tema e letra.";
+  const typeTheme = document.querySelector('input[name="suggestType"][value="new_theme"]');
+  if (typeTheme) typeTheme.checked = true;
+  const letterSel = document.getElementById("suggestLetter");
+  if (letterSel) letterSel.value = "";
+  const input = document.getElementById("suggestInput");
+  if (input) { input.value = ""; input.focus(); }
+}
+
+function closeSuggestModal() {
+  const modal = document.getElementById("suggestModal");
+  if (modal) modal.style.display = "none";
+}
+
+async function sendSuggestionFromModal() {
+  const input = document.getElementById("suggestInput");
+  const text = input ? input.value.trim() : "";
+  if (!text) {
+    showToast("Digite sua sugestão antes de enviar 🙂");
+    return;
+  }
+  const typeEl = document.querySelector('input[name="suggestType"]:checked');
+  const suggestionType = typeEl ? typeEl.value : "new_theme";
+  const letterSel = document.getElementById("suggestLetter");
+  const letter = letterSel ? letterSel.value : "";
+  const themeForSuggestion = suggestionType === "new_item" ? (state.themeName || "Geral") : "Geral";
+
+  if (getSuggestionCountToday() >= SUGGESTION_LIMIT_PER_DAY) {
+    showToast("Limite de sugestões do dia atingido. Volte amanhã! 🙂");
+    return;
+  }
+  bumpSuggestionCount();
+  if (window.AZFirebase && !window.AZFirebase.offline) {
+    await window.AZFirebase.sendSuggestion(
+      suggestionType,
+      themeForSuggestion,
+      suggestionType === "new_item" ? letter : "",
+      text
+    );
+  }
+  showToast("Sugestão enviada! Em breve pode entrar no jogo. 🎉");
+  closeSuggestModal();
 }
 // FASE DE CORTE
 function prepareCutPhase() {
@@ -341,9 +643,7 @@ function copyTextSummary() {
   });
 
   navigator.clipboard.writeText(text).then(() => {
-    const toast = document.getElementById("toast");
-    toast.classList.add("show");
-    setTimeout(() => toast.classList.remove("show"), 2600);
+    showToast("Copiado para a área de transferência!");
   });
 }
 
@@ -409,13 +709,42 @@ function downloadShareCard() {
     ctx.fillText(nome.slice(0, 22), col + 45, y);
   });
 
+  let pngUrl;
+  try {
+    pngUrl = canvas.toDataURL("image/png");
+  } catch (e) {
+    showToast("Não foi possível gerar o card. Tente novamente.");
+    return;
+  }
+
+  const fileName = `az-arena-${slugify(state.themeName)}.png`;
   const link = document.createElement("a");
-  link.download = `az-arena-${state.themeName.toLowerCase().replace(/\s+/g, "-")}.png`;
-  link.href = canvas.toDataURL("image/png");
+  link.href = pngUrl;
+  link.download = fileName;
+  // anexa ao DOM: alguns navegadores ignoram o clique sem o elemento na página
+  document.body.appendChild(link);
   link.click();
+  link.remove();
+
+  // fallback/dupla garantia no mobile: se o download não pegou, abre a imagem
+  window.setTimeout(() => {
+    try {
+      const w = window.open(pngUrl, "_blank");
+      if (!w) showToast("Card gerado! Segure a imagem para salvar.");
+    } catch (e) {
+      showToast("Card gerado! Segure a imagem para salvar.");
+    }
+  }, 600);
+
+  showToast("Card gerado com sucesso! 📸");
 }
 
 function resetGame() {
+  if (state.advanceTimer) {
+    window.clearTimeout(state.advanceTimer);
+    state.advanceTimer = null;
+  }
+  state.locked = false;
   document.getElementById("headerThemeBadge").textContent = "Escolha um Tema";
   showScreen("screen-themes");
 }

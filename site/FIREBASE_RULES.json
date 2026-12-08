@@ -1,0 +1,27 @@
+{
+  "rules": {
+    "votes": {
+      ".read": true,
+      "$theme": {
+        "$letter": {
+          "$item": {
+            ".write": "newData.isNumber() && newData.val() >= 0",
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          }
+        }
+      }
+    },
+    "suggestions": {
+      ".read": false,
+      "$pushId": {
+        ".write": "!data.exists() && newData.exists()",
+        "type": { ".validate": "newData.isString() && (newData.val() === 'new_theme' || newData.val() === 'new_item')" },
+        "theme": { ".validate": "newData.isString() && newData.val().length > 0" },
+        "letter": { ".validate": "newData.isString() && newData.val().length <= 1" },
+        "suggestionText": { ".validate": "newData.isString() && newData.val().length > 0" },
+        "createdAt": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
