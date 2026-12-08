@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A-Z ARENA — Batalha dos Favoritos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <div class="logo" onclick="resetGame()">⚡ A-Z ARENA</div>
+    <div class="badge-theme" id="headerThemeBadge">Escolha um Tema</div>
+  </header>
+
+  <main class="container">
+
+    <!-- TELA 1: SELEÇÃO DE TEMA -->
+    <section id="screen-themes" class="screen active">
+      <h1>Batalha dos Favoritos</h1>
+      <p class="subtitle">Eleja o melhor de A a Z e coloque seus escolhidos no mata-mata até sobrar apenas 1 campeão.</p>
+
+      <div class="theme-grid" id="themeGrid"></div>
+
+      <div class="custom-theme-box">
+        <input type="text" id="customThemeInput" placeholder="Ou crie seu tema (ex: Desenhos Antigos, Jogos de PS2...)" />
+        <button class="btn btn-accent" onclick="startCustomTheme()">Criar Tema</button>
+      </div>
+    </section>
+
+    <!-- TELA 2: SELEÇÃO DE A A Z -->
+    <section id="screen-az" class="screen">
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="azStepText">Letra 1 de 26</span>
+          <span id="azCountText">0 selecionados</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="azProgressFill"></div>
+        </div>
+      </div>
+
+      <div class="letter-stage">
+        <div class="big-letter" id="currentLetterBox">A</div>
+        <p style="color: var(--muted); font-size: 0.95rem;">Qual o melhor com a letra <strong id="inlineLetter" style="color:#fff">A</strong>?</p>
+
+        <div class="options-grid" id="optionsGrid"></div>
+
+        <div class="custom-entry">
+          <input type="text" id="customOptionInput" placeholder="Não está na lista? Digite o seu..." onkeydown="if(event.key==='Enter') submitCustomOption()" />
+          <button class="btn" onclick="submitCustomOption()">Escolher</button>
+        </div>
+
+        <div class="stage-footer">
+          <button class="btn btn-secondary" id="btnPrevLetter" onclick="prevLetter()">← Voltar</button>
+          <button class="btn btn-secondary" onclick="skipLetter()">Pular letra →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TELA 3: FUNIL DE CORTE -->
+    <section id="screen-cut" class="screen">
+      <h1>Funil de Corte</h1>
+      <p class="subtitle">Para montar uma chave equilibrada sem buracos, precisamos fechar um número exato de finalistas.</p>
+
+      <div class="cut-banner" id="cutInstruction">
+        Elimine mais X opções para fechar o Top 16!
+      </div>
+
+      <div class="chips-grid" id="cutChipsGrid"></div>
+
+      <div style="text-align: center;">
+        <button class="btn btn-secondary" onclick="resetGame()">Cancelar e Recomeçar</button>
+      </div>
+    </section>
+
+    <!-- TELA 4: MATA-MATA 1V1 -->
+    <section id="screen-bracket" class="screen">
+      <div style="text-align: center;">
+        <span class="round-pill" id="roundNameBadge">Oitavas de Final</span>
+        <h1 id="matchCounterTitle">Duelo 1 de 8</h1>
+        <p class="subtitle">Clique no vencedor para avançar de fase</p>
+      </div>
+
+      <div class="arena-vs">
+        <div class="fighter-card" onclick="pickWinner(0)">
+          <img id="f0Img" class="fighter-img" alt="" onerror="this.onerror=null;this.src='assets/placeholders/placeholder.svg'" />
+          <div class="fighter-letter" id="f0Letter">A</div>
+          <div class="fighter-name" id="f0Name">Opção 1</div>
+        </div>
+
+        <div class="vs-badge">VS</div>
+
+        <div class="fighter-card" onclick="pickWinner(1)">
+          <img id="f1Img" class="fighter-img" alt="" onerror="this.onerror=null;this.src='assets/placeholders/placeholder.svg'" />
+          <div class="fighter-letter" id="f1Letter">B</div>
+          <div class="fighter-name" id="f1Name">Opção 2</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TELA 5: CAMPEÃO & COMPARTILHAMENTO -->
+    <section id="screen-result" class="screen">
+      <div class="podium-box">
+        <span class="trophy">🏆</span>
+        <img id="resChampionImg" class="champ-img" alt="Foto do campeão" onerror="this.onerror=null;this.src='assets/placeholders/placeholder.svg'" />
+        <div class="champ-label">Grande Campeão • <span id="resThemeName">Tema</span></div>
+        <div class="champ-title" id="resChampionName">Nome do Campeão</div>
+
+        <div class="runner-ups">
+          <div class="podium-item">
+            <small>🥈 Vice-Campeão</small>
+            <strong id="resRunnerUp">-</strong>
+          </div>
+          <div class="podium-item">
+            <small>🥉 Semifinalistas</small>
+            <strong id="resSemis">-</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="share-actions">
+        <button class="btn btn-accent" onclick="downloadShareCard()">📸 Baixar Card p/ WhatsApp</button>
+        <button class="btn" onclick="copyTextSummary()">📋 Copiar Resumo (Texto)</button>
+        <button class="btn btn-secondary" onclick="resetGame()">🔄 Jogar Novo Tema</button>
+      </div>
+
+      <div class="az-recap">
+        <h3>Sua Seleção Completa de A a Z</h3>
+        <div class="recap-list" id="recapList"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <canvas id="shareCanvas" width="1080" height="1350" style="display:none;"></canvas>
+  <div id="toast">Copiado para a área de transferência!</div>
+
+  <script src="themes_db.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
