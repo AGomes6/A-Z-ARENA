@@ -1,0 +1,20 @@
+{
+  "name": "game-novo",
+  "version": "1.0.0",
+  "description": "",
+  "main": "themes_db.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AGomes6/A-Z-ARENA.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/AGomes6/A-Z-ARENA/issues"
+  },
+  "homepage": "https://github.com/AGomes6/A-Z-ARENA#readme"
+}

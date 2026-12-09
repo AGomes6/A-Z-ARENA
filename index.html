@@ -29,6 +29,12 @@
         <input type="text" id="customThemeInput" placeholder="Ou crie seu tema (ex: Desenhos Antigos, Jogos de PS2...)" />
         <button class="btn btn-accent" onclick="startCustomTheme()">Criar Tema</button>
       </div>
+
+      <div class="theme-suggest-row" style="margin-top: 12px; text-align: center;">
+        <button class="btn btn-secondary btn-suggest-theme" onclick="openSuggestThemeModal()">
+          💡 Sugerir um Tema para o Jogo
+        </button>
+      </div>
     </section>
 
     <!-- TELA 2: SELEÇÃO DE A A Z -->
@@ -49,14 +55,27 @@
 
         <div class="options-grid" id="optionsGrid"></div>
 
+        <div id="customChoiceResult" class="custom-choice-result" style="display:none;">
+          <div class="label">Sua escolha</div>
+          <div class="value" id="customChoiceValue"></div>
+          <p style="color:var(--muted);font-size:0.8rem;margin-top:4px;">Você escolheu um item fora da lista oficial. Veja como a comunidade votou nos 4 itens:</p>
+        </div>
+
+        <div id="voteCountdownWrap" class="countdown-bar-wrap" style="display:none;">
+          <div class="countdown-bar" id="voteCountdownBar"></div>
+        </div>
+
         <div class="custom-entry">
           <input type="text" id="customOptionInput" placeholder="Não está na lista? Digite o seu..." onkeydown="if(event.key==='Enter') submitCustomOption()" />
-          <button class="btn" onclick="submitCustomOption()">Escolher</button>
+          <label class="suggest-checkbox-label" style="display:inline-flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--muted);margin-left:8px;">
+            <input type="checkbox" id="suggestCustomItem" /> Sugerir este item oficialmente
+          </label>
+          <button class="btn" id="btnCustomOption" onclick="submitCustomOption()">Escolher</button>
         </div>
 
         <div class="stage-footer">
           <button class="btn btn-secondary" id="btnPrevLetter" onclick="prevLetter()">← Voltar</button>
-          <button class="btn btn-secondary" onclick="skipLetter()">Pular letra →</button>
+          <button class="btn btn-secondary" id="btnSkipLetter" onclick="skipLetter()">Pular letra →</button>
         </div>
       </div>
     </section>
@@ -139,7 +158,41 @@
   <canvas id="shareCanvas" width="1080" height="1350" style="display:none;"></canvas>
   <div id="toast">Copiado para a área de transferência!</div>
 
+  <!-- MODAL: SUGESTÃO DE TEMA / ITEM -->
+  <div id="suggestModal" class="modal" style="display:none;">
+    <div class="modal-backdrop" onclick="closeSuggestModal()"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="suggestModalTitle">💡 Nova Sugestão</h2>
+        <button class="modal-close" onclick="closeSuggestModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="suggestModalHint" style="color:var(--muted);font-size:0.85rem;margin-bottom:14px;"></p>
+        <input type="text" id="suggestInput" placeholder="Digite sua sugestão aqui..." maxlength="120" />
+        <div class="suggest-type-row" style="margin-top:12px;display:flex;gap:10px;">
+          <label class="suggest-type-label">
+            <input type="radio" name="suggestType" value="new_theme" checked /> Novo Tema
+          </label>
+          <label class="suggest-type-label">
+            <input type="radio" name="suggestType" value="new_item" /> Novo Item
+          </label>
+        </div>
+        <div id="suggestLetterRow" style="margin-top:10px;display:flex;align-items:center;gap:8px;">
+          <label style="font-size:0.8rem;color:var(--muted);white-space:nowrap;">Letra:</label>
+          <select id="suggestLetter" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);">
+            <option value="">Qualquer letra</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeSuggestModal()">Cancelar</button>
+        <button class="btn btn-accent" onclick="sendSuggestionFromModal()">Enviar Sugestão</button>
+      </div>
+    </div>
+  </div>
+
   <script src="themes_db.js"></script>
+  <script type="module" src="firebase_config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
