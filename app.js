@@ -739,6 +739,172 @@ function downloadShareCard() {
   showToast("Card gerado com sucesso! 📸");
 }
 
+/* ============================================================
+   KORAV — BANNERS ALEATÓRIOS POR VISITA + CARROSSEL HOME
+   Um banner diferente a cada carregamento (sem repetir a estampa
+   entre carrossel, faixa e resultado na mesma página).
+   ============================================================ */
+(function koravRandomizeBanners() {
+  const CAROUSEL_FILES = [
+    "banner_400_tianlong_1200x400.png",
+    "banner_400_synthesis_1200x400.png",
+    "banner_400_vandal_1200x400.png",
+    "banner_400_mystique_1200x400.png",
+    "banner_400_soulless_1200x400.png",
+    "banner_400_doom_1200x400.png",
+    "banner_400_rebellion_1200x400.png",
+    "banner_400_bellator_1200x400.png",
+    "banner_400_sthenos_1200x400.png",
+    "banner_400_virtualmuse_1200x400.png"
+  ];
+  const FAIXA_FILES = [
+    "banner_faixa_baekho_1200x160.png",
+    "banner_faixa_mystique_1200x160.png",
+    "banner_faixa_soulless_1200x160.png",
+    "banner_faixa_rebellion_1200x160.png",
+    "banner_faixa_virtualmuse_1200x160.png"
+  ];
+  const stamped = f =>
+    f.replace("banner_400_", "").replace("banner_faixa_", "")
+     .replace("_1200x400.png", "").replace("_1200x160.png", "");
+
+  function pick(pool, excludeStamp) {
+    const ok = pool.filter(f => stamped(f) !== excludeStamp);
+    return ok[Math.floor(Math.random() * ok.length)];
+  }
+
+  window.koravRandomizeBanners = function () {
+    // 1) carrossel
+    const carIdx = Math.floor(Math.random() * CAROUSEL_FILES.length);
+    const carouselStamp = stamped(CAROUSEL_FILES[carIdx]);
+    // 2) faixa (sem repetir estampa do carrossel)
+    const faixaFile = pick(FAIXA_FILES, carouselStamp);
+    const faixaStamp = stamped(faixaFile);
+    // 3) resultado (sem repetir carrossel nem faixa)
+    let resultFile = pick(CAROUSEL_FILES, carouselStamp);
+    if (stamped(resultFile) === faixaStamp) resultFile = pick(CAROUSEL_FILES, faixaStamp);
+
+    // aplica
+    const track = document.getElementById("koravTrack");
+    if (track) track.style.transform = `translateX(-${carIdx * 100}%)`;
+    const dots = document.querySelectorAll("#koravDots button");
+    dots.forEach((d, i) => d.classList.toggle("active", i === carIdx));
+
+    const fitaImg = document.getElementById("koravFitaImg");
+    if (fitaImg) {
+      fitaImg.src = `assets/banners/${faixaFile}`;
+      fitaImg.alt = "KORAV — " + faixaStamp.toUpperCase();
+    }
+    const resImg = document.getElementById("koravResultImg");
+    if (resImg) {
+      resImg.src = `assets/banners/${resultFile}`;
+      resImg.alt = "KORAV — " + stamped(resultFile).toUpperCase();
+    }
+    // devolve o índice p/ o carrossel continuar a partir dele
+    return carIdx;
+  };
+})();
+
+/* ============================================================
+   KORAV — CARROSSEL HOME (auto-rotate 5s, setas, dots, swipe, pause)
+   ============================================================ */
+(function koravCarouselInit() {
+  const carousel = document.getElementById("koravCarousel");
+  if (!carousel) return;
+
+  const track = document.getElementById("koravTrack");
+  const dotsWrap = document.getElementById("koravDots");
+  const slides = track ? track.querySelectorAll(".korav-slide") : [];
+  const total = slides.length;
+  if (total <= 1) return;
+
+  let idx = 0;
+  let timer = null;
+  let startX = 0;
+  let isDragging = false;
+
+  // cria dots
+  slides.forEach((_, i) => {
+    const btn = document.createElement("button");
+    btn.setAttribute("aria-label", `Ir para slide ${i + 1}`);
+    btn.setAttribute("role", "tab");
+    if (i === 0) btn.classList.add("active");
+    btn.onclick = () => go(i);
+    dotsWrap.appendChild(btn);
+  });
+  const dots = dotsWrap.querySelectorAll("button");
+
+  // SORTEIO POR VISITA: escolhe slide inicial + faixa + banner de resultado
+  if (typeof window.koravRandomizeBanners === "function") {
+    const picked = window.koravRandomizeBanners();
+    if (typeof picked === "number") {
+      idx = picked;
+      update();
+    }
+  }
+  function update() {
+    track.style.transform = `translateX(-${idx * 100}%)`;
+    dots.forEach((d, i) => d.classList.toggle("active", i === idx));
+    dots.forEach((d, i) => d.setAttribute("aria-selected", i === idx));
+  }
+
+  function go(i) {
+    idx = (i + total) % total;
+    update();
+    resetTimer();
+  }
+
+  function next() { go(idx + 1); }
+  function prev() { go(idx - 1); }
+
+  // expõe para onclick inline
+  window.koravNext = next;
+  window.koravPrev = prev;
+
+  function startTimer() {
+    timer = setInterval(next, 5000);
+  }
+  function resetTimer() {
+    clearInterval(timer);
+    startTimer();
+  }
+
+  // pausa no hover/foco
+  carousel.addEventListener("mouseenter", () => clearInterval(timer));
+  carousel.addEventListener("focusin", () => clearInterval(timer));
+  carousel.addEventListener("mouseleave", startTimer);
+  carousel.addEventListener("focusout", startTimer);
+
+  // swipe touch
+  carousel.addEventListener("touchstart", e => {
+    startX = e.touches[0].clientX;
+    isDragging = true;
+    clearInterval(timer);
+  }, { passive: true });
+
+  carousel.addEventListener("touchmove", e => {
+    if (!isDragging) return;
+    const dx = e.touches[0].clientX - startX;
+    if (Math.abs(dx) > 40) {
+      isDragging = false;
+      dx > 0 ? prev() : next();
+    }
+  }, { passive: true });
+
+  carousel.addEventListener("touchend", () => {
+    isDragging = false;
+    startTimer();
+  });
+
+  // teclado
+  carousel.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") { e.preventDefault(); prev(); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); next(); }
+  });
+
+  startTimer();
+})();
+
 function resetGame() {
   if (state.advanceTimer) {
     window.clearTimeout(state.advanceTimer);

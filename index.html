@@ -35,6 +35,48 @@
           💡 Sugerir um Tema para o Jogo
         </button>
       </div>
+
+      <!-- SLOT 1: CARROSSEL KORAV (HOME) — 1 banner aleatório por visita, rotativo -->
+      <div class="korav-slot korav-home-slot" style="margin-top: 28px;">
+        <span class="korav-ad-label">PUBLICIDADE</span>
+        <div class="korav-carousel" id="koravCarousel" aria-label="Carrossel KORAV">
+          <div class="korav-track" id="koravTrack">
+            <a class="korav-slide" href="https://korav.com.br" target="_blank" rel="noopener noreferrer">
+              <img src="assets/banners/banner_400_tianlong_1200x400.png" alt="KORAV — TIANLONG: O dragão veste quem não abaixa a cabeça" />
+            </a>
+            <a class="korav-slide" href="https://korav.com.br" target="_blank" rel="noopener noreferrer">
+              <img src="assets/banners/banner_400_synthesis_1200x400.png" alt="KORAV — SYNTHESIS: Instinto em código. O resto é ruído" />
+            </a>
+            <a class="korav-slide" href="https://korav.com.br" target="_blank" rel="noopener noreferrer">
+              <img src="assets/banners/banner_400_vandal_1200x400.png" alt="KORAV — VANDAL: Identidade não se apaga. Se veste" />
+            </a>
+            <a class="korav-slide" href="https://korav.com.br" target="_blank" rel="noopener noreferrer">
+              <img src="assets/banners/banner_400_mystique_1200x400.png" alt="KORAV — MYSTIQUE: O que você não mostra também diz muito" />
+            </a>
+            <a class="korav-slide" href="https://korav.com.br" target="_blank" rel="noopener noreferrer">
+              <img src="assets/banners/banner_400_soulless_1200x400.png" alt="KORAV — SOULLESS: Alma não se compra. Atitude, sim" />
+            </a>
+            <a class="korav-slide" href="https://korav.com.br" target="_blank" rel="noopener noreferrer">
+              <img src="assets/banners/banner_400_doom_1200x400.png" alt="KORAV — DOOM: Peso, cor e sentença. Vista o veredito" />
+            </a>
+            <a class="korav-slide" href="https://korav.com.br" target="_blank" rel="noopener noreferrer">
+              <img src="assets/banners/banner_400_rebellion_1200x400.png" alt="KORAV — REBELLION: Não é sobre pertencer. É sobre não pedir permissão" />
+            </a>
+            <a class="korav-slide" href="https://korav.com.br" target="_blank" rel="noopener noreferrer">
+              <img src="assets/banners/banner_400_bellator_1200x400.png" alt="KORAV — BELLATOR: A guerra é diária. A armadura também" />
+            </a>
+            <a class="korav-slide" href="https://korav.com.br" target="_blank" rel="noopener noreferrer">
+              <img src="assets/banners/banner_400_sthenos_1200x400.png" alt="KORAV — STHENOS: Quem encara demais, congela" />
+            </a>
+            <a class="korav-slide" href="https://korav.com.br" target="_blank" rel="noopener noreferrer">
+              <img src="assets/banners/banner_400_virtualmuse_1200x400.png" alt="KORAV — VIRTUAL MUSE: Vista a cultura que te formou" />
+            </a>
+          </div>
+          <button type="button" class="korav-arrow korav-prev" onclick="koravPrev()" aria-label="Slide anterior">‹</button>
+          <button type="button" class="korav-arrow korav-next" onclick="koravNext()" aria-label="Próximo slide">›</button>
+          <div class="korav-dots" id="koravDots"></div>
+        </div>
+      </div>
     </section>
 
     <!-- TELA 2: SELEÇÃO DE A A Z -->
@@ -77,6 +119,15 @@
           <button class="btn btn-secondary" id="btnPrevLetter" onclick="prevLetter()">← Voltar</button>
           <button class="btn btn-secondary" id="btnSkipLetter" onclick="skipLetter()">Pular letra →</button>
         </div>
+      </div>
+
+      <!-- SLOT 2: FAIXA COMPACTA KORAV (A-Z) — 1 faixa aleatória por visita -->
+      <div class="korav-slot korav-fita-slot">
+        <span class="korav-ad-label">MARCA PARCEIRA</span>
+        <a class="korav-fita" id="koravFitaLink" href="https://korav.com.br" target="_blank" rel="noopener noreferrer" aria-label="Patrocínio KORAV">
+          <img id="koravFitaImg" src="assets/banners/banner_faixa_baekho_1200x160.png" alt="KORAV — BAEKHO: O instinto veste. O resto é consequência" />
+          <span class="korav-fita-seal">Patrocínio • KORAV</span>
+        </a>
       </div>
     </section>
 
@@ -145,6 +196,14 @@
         <button class="btn btn-accent" onclick="downloadShareCard()">📸 Baixar Card p/ WhatsApp</button>
         <button class="btn" onclick="copyTextSummary()">📋 Copiar Resumo (Texto)</button>
         <button class="btn btn-secondary" onclick="resetGame()">🔄 Jogar Novo Tema</button>
+      </div>
+
+      <!-- SLOT 3: BANNER DESTAQUE KORAV (Resultado Final) — 1 banner aleatório por visita -->
+      <div class="korav-slot korav-resultado-slot">
+        <span class="korav-ad-label">PUBLICIDADE</span>
+        <a class="korav-resultado-banner" id="koravResultLink" href="https://korav.com.br" target="_blank" rel="noopener noreferrer" aria-label="KORAV — vista o look do campeão">
+          <img id="koravResultImg" src="assets/banners/banner_400_bellator_1200x400.png" alt="KORAV — BELLATOR: A guerra é diária. A armadura também" />
+        </a>
       </div>
 
       <div class="az-recap">
