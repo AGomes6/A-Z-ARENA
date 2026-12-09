@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KORAV · Banners de site — 1200 px</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --z:.8;
+    --black:#181818;
+    --white:#F5F5F5;
+    --gray:#808080;
+    --purple:#6A0DAD;
+    --green:#2ECC40;
+    --gold:#C9A227;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  body{
+    background:#0b0b0d; color:#e9e9ec; padding:40px 32px 90px;
+    font-family:'Inter','Helvetica Neue',Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  body.full{ --z:1; }
+
+  .topbar{
+    max-width:1320px; margin:0 auto 40px; display:flex; justify-content:space-between;
+    align-items:flex-end; gap:24px; flex-wrap:wrap;
+    border-bottom:1px solid #26262b; padding-bottom:22px;
+  }
+  .topbar .brand{
+    font-family:'JetBrains Mono',monospace; font-size:24px; font-weight:700;
+    letter-spacing:.34em;
+  }
+  .topbar .brand small{
+    display:block; font-size:10px; font-weight:400; letter-spacing:.26em;
+    color:#8d8d99; margin-top:8px;
+  }
+  .topbar .doc{
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:#8d8d99;
+    text-align:right; line-height:1.9; letter-spacing:.08em;
+  }
+  #zoom{
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.14em;
+    text-transform:uppercase; color:#e9e9ec; background:#16161a;
+    border:1px solid #33333a; padding:13px 18px; cursor:pointer;
+  }
+  #zoom:hover{ background:#202027; }
+
+  .deck{ max-width:1320px; margin:0 auto; }
+  .slot{ margin-bottom:38px; }
+  .slot .cap{
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.16em;
+    text-transform:uppercase; color:#8d8d99; margin-bottom:12px;
+  }
+  .slot .cap b{ color:#e9e9ec; font-weight:500; }
+
+  .frame{
+    width:calc(1200px * var(--z)); height:calc(160px * var(--z));
+    overflow:hidden; background:#000; outline:1px solid rgba(255,255,255,.10);
+  }
+  .frame.tall{ height:calc(400px * var(--z)); }
+
+  /* ---------- base banner ---------- */
+  .banner{
+    --acc:#C9A227;
+    --accT:#C9A227;
+    width:1200px; position:relative; overflow:hidden;
+    background:var(--black); color:var(--white);
+    transform:scale(var(--z)); transform-origin:top left;
+    font-family:'Inter',sans-serif;
+  }
+  .b-strip{ height:160px; }
+  .b-400{ height:400px; }
+
+  .banner .photo{
+    position:absolute; top:0; right:0; height:100%; width:300px;
+    object-fit:cover; display:block;
+  }
+  .banner .photo.left{ left:0; right:auto; }
+
+  .banner .logo{
+    display:block; height:24px; width:auto;
+  }
+
+  .banner .eyebrow{
+    font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:500;
+    letter-spacing:.24em; text-transform:uppercase; color:var(--accT);
+  }
+  .banner h1{
+    font-weight:900; letter-spacing:-.025em; line-height:.95;
+    text-transform:uppercase; color:var(--white);
+  }
+  .banner .sub{
+    font-family:'JetBrains Mono',monospace; text-transform:uppercase;
+    color:#9C9C9C;
+  }
+  .banner .sub b{ color:#D6D0C4; font-weight:500; }
+
+  .banner .cta{
+    display:inline-flex; align-items:center; gap:14px;
+    background:var(--white); color:var(--black);
+    font-weight:600; letter-spacing:.12em; text-transform:uppercase;
+    text-decoration:none; white-space:nowrap;
+  }
+  .banner .cta .arw{ font-weight:400; font-size:1.15em; line-height:1; }
+
+  /* ---------- 1200 x 160 ---------- */
+  .b-strip .edge{
+    position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--acc);
+    z-index:4;
+  }
+  .b-strip .logo{ position:absolute; left:48px; top:56px; height:20px; z-index:3; }
+  .b-strip .divider{
+    position:absolute; left:220px; top:40px; bottom:40px; width:1px;
+    background:rgba(245,245,245,.22); z-index:3;
+  }
+  .b-strip .copy{ position:absolute; left:244px; top:40px; width:480px; z-index:3; }
+  .b-strip .eyebrow{ font-size:10px; }
+  .b-strip h2{
+    margin-top:7px; font-size:24px; font-weight:800; letter-spacing:-.015em;
+    line-height:1.12; text-transform:uppercase; color:var(--white);
+  }
+  .b-strip .sub{
+    margin-top:7px; font-size:10px; letter-spacing:.10em;
+  }
+  .b-strip .cta{
+    position:absolute; left:760px; top:54px; z-index:4;
+    height:52px; padding:0 24px; font-size:12px;
+  }
+  .b-strip .photo{ width:160px; }
+
+  /* ---------- 1200 x 400 ---------- */
+  .b-400 .content{
+    position:absolute; top:0; height:400px; width:720px; z-index:3;
+    display:flex; flex-direction:column; justify-content:center; align-items:flex-start;
+  }
+  .b-400 .content.right{ left:364px; }
+  .b-400 .eyebrow{ margin-top:26px; }
+  .b-400 h1{ margin-top:14px; font-size:44px; }
+  .b-400 .sub{ margin-top:18px; font-size:12px; letter-spacing:.09em; }
+  .b-400 .cta{ margin-top:26px; height:54px; padding:0 28px; font-size:13px; }
+
+  .b-400 .photo-edge{
+    position:absolute; top:0; bottom:0; width:3px; z-index:4;
+    left:300px; background:var(--acc);
+  }
+
+  /* ---------- export ---------- */
+  html.exp, html.exp body{ background:#000; }
+  html.exp body{ padding:0; }
+  html.exp .topbar{ display:none; }
+  html.exp .deck{ max-width:none; margin:0; }
+  html.exp .slot{ margin:0; }
+  html.exp .slot .cap{ display:none; }
+  html.exp .frame{ display:none; outline:none; }
+  html.exp .frame.on{ display:block; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">KORAV<small>BANNERS DE SITE · HEAVY &amp; CLEAN</small></div>
+  <div class="doc">
+    15 peças · 5 faixas + 10 banners<br>
+    1200 × 160 e 1200 × 400 px · Inter · JetBrains Mono · PNG
+  </div>
+  <button id="zoom">Tamanho real (1200 px)</button>
+</header>
+
+<div class="deck" id="deck"></div>
+
+<script>
+  const PURPLE = { acc:'#6A0DAD', accT:'#9B4DE0' };
+  const GOLD   = { acc:'#C9A227', accT:'#C9A227' };
+  const GREEN  = { acc:'#2ECC40', accT:'#2ECC40' };
+
+  /* Cada peça tem: chamada (2–3 linhas), linha + ano no sobranome,
+     e o nome da estampa no rodapé técnico. */
+
+  const STRIPS = [
+    { slug:'baekho', print:'BAEKHO', line:'Celestial', photo:'assets/s_baekho.jpg', c:GOLD,
+      call:['O instinto veste.','O resto é consequência.'],
+      spec:'Boxy fit · algodão 250 g/m²',
+      alt:'Dois modelos em estúdio; o da direita usa a camiseta KORAV BAEKHO com a estampa do tigre inteira.' },
+    { slug:'mystique', print:'MYSTIQUE', line:'Virtual Muse', photo:'assets/s_mystique.jpg', c:PURPLE,
+      call:['Ela não aparece.','Ela se revela.'],
+      spec:'Boxy fit · algodão 250 g/m²',
+      alt:'Modelo de costas usa a camiseta KORAV MYSTIQUE; estampa da garota com leque inteira e ombro à mostra.' },
+    { slug:'soulless', print:'SOULLESS', line:'Protocol', photo:'assets/s_soulless.jpg', c:PURPLE,
+      call:['Sem alma, não.','Sem freio.'],
+      spec:'Oversize · algodão 250 g/m²',
+      alt:'Modelo de costas com a mão na cabeça usa a camiseta KORAV SOULLESS; estampa completa.' },
+    { slug:'rebellion', print:'REBELLION', line:'Brutalista', photo:'assets/s_rebellion.jpg', c:GOLD,
+      call:['Não pede licença.','Veste.'],
+      spec:'Boxy heavyweight · 250 g/m²',
+      alt:'Modelo de perfil usa a camiseta KORAV REBELLION; estampa completa com o texto da linha.' },
+    { slug:'virtualmuse', print:'VIRTUAL MUSE', line:'Virtual Muse', photo:'assets/s_virtualmuse.jpg', c:PURPLE,
+      call:['A musa saiu da tela.','Ficou a atitude.'],
+      spec:'Boxy fit · algodão 250 g/m²',
+      alt:'Modelo com a mão no cabelo usa a camiseta KORAV VIRTUAL MUSE; estampa da personagem inteira.' }
+  ];
+
+  const TALLS = [
+    { slug:'tianlong', print:'TIANLONG', line:'Celestial', photo:'assets/t_tianlong.jpg', c:GOLD,
+      call:['O dragão veste quem','não abaixa a cabeça.'],
+      spec:'Boxy fit · algodão 250 g/m²',
+      alt:'Casal em estúdio, modelo à esquerda de costas com a camiseta KORAV TIANLONG; dragão inteiro e rosto visível.' },
+    { slug:'synthesis', print:'SYNTHESIS', line:'Protocol', photo:'assets/t_synthesis.jpg', c:PURPLE,
+      call:['Instinto em código.','O resto é ruído.'],
+      spec:'Silk screen · edição limitada',
+      alt:'Modelo de perfil com a camiseta KORAV SYNTHESIS; estampa da raposa e textos laterais inteiros.' },
+    { slug:'vandal', print:'VANDAL', line:'Protocol', photo:'assets/t_vandal.jpg', c:PURPLE,
+      call:['Identidade não se apaga.','Se veste.'],
+      spec:'Oversize · caimento relaxado',
+      alt:'Modelo de perfil com a camiseta KORAV VANDAL; estampa da pantera inteira e cabeça visível.' },
+    { slug:'mystique', print:'MYSTIQUE', line:'Virtual Muse', photo:'assets/t_mystique.jpg', c:PURPLE,
+      call:['O que você não mostra','também diz muito.'],
+      spec:'Boxy fit · algodão 250 g/m²',
+      alt:'Modelo de costas com a camiseta KORAV MYSTIQUE; garota com leque inteira e cabelo à mostra.' },
+    { slug:'soulless', print:'SOULLESS', line:'Protocol', photo:'assets/t_soulless.jpg', c:PURPLE,
+      call:['Alma não se compra.','Atitude, sim.'],
+      spec:'Oversize · algodão 250 g/m²',
+      alt:'Modelo de costas com a camiseta KORAV SOULLESS; estampa da personagem inteira e braço apoiado na cabeça.' },
+    { slug:'doom', print:'DOOM', line:'Verdant', photo:'assets/t_doom.jpg', c:GREEN,
+      call:['Peso, cor e sentença.','Vista o veredito.'],
+      spec:'Boxy heavyweight · 250 g/m²',
+      alt:'Modelo de costas, rosto de perfil, com a camiseta KORAV DOOM; estampa do personagem inteira.' },
+    { slug:'rebellion', print:'REBELLION', line:'Brutalista', photo:'assets/t_rebellion.jpg', c:GOLD,
+      call:['Não é sobre pertencer.','É sobre não pedir','permissão.'],
+      spec:'Boxy heavyweight · 250 g/m²',
+      alt:'Modelo de costas com a camiseta KORAV REBELLION; estampa da escultura inteira e braços à mostra.' },
+    { slug:'bellator', print:'BELLATOR', line:'Brutalista', photo:'assets/t_bellator.jpg', c:GOLD,
+      call:['A guerra é diária.','A armadura também.'],
+      spec:'Estrutura que se sente no cabide.',
+      alt:'Modelo de costas com a camiseta KORAV BELLATOR; estampa do anjo inteira e braços tatuados à mostra.' },
+    { slug:'sthenos', print:'STHENOS', line:'Brutalista', photo:'assets/t_sthenos.jpg', c:GOLD,
+      call:['Quem encara demais,','congela.'],
+      spec:'Oversize · algodão 250 g/m²',
+      alt:'Modelo de costas com a camiseta KORAV STHENOS; estampa da medusa e frase de apoio inteiras.' },
+    { slug:'virtualmuse', print:'VIRTUAL MUSE', line:'Virtual Muse', photo:'assets/t_virtualmuse.jpg', c:PURPLE,
+      call:['Vista a cultura','que te formou.'],
+      spec:'Boxy fit · algodão 250 g/m²',
+      alt:'Modelo de costas com a camiseta KORAV VIRTUAL MUSE; estampa da personagem inteira e cabeça visível.' }
+  ];
+
+  const pad = n => String(n).padStart(2, '0');
+  const style = d => `--acc:${d.c.acc};--accT:${d.c.accT}`;
+  const call = d => d.call.join('<br>');
+  const spec = d => `<b>${d.print}</b> · ${d.spec}`;
+
+  const stripCard = (d, i) => `
+    <div class="slot">
+      <div class="cap"><b>${pad(i + 1)} · Faixa institucional</b><span>1200 × 160 px · ${d.print}</span></div>
+      <div class="frame"><div class="banner b-strip" style="${style(d)}">
+        <img class="photo" src="${d.photo}" alt="${d.alt}">
+        <div class="edge"></div>
+        <img class="logo" src="assets/korav_white.png" alt="KORAV">
+        <div class="divider"></div>
+        <div class="copy">
+          <div class="eyebrow">${d.line} · Drop 2026</div>
+          <h2>${call(d)}</h2>
+          <div class="sub">${spec(d)}</div>
+        </div>
+        <a class="cta" href="#">Ver coleção <span class="arw">→</span></a>
+      </div></div>
+    </div>`;
+
+  const tallCard = (d, i) => `
+    <div class="slot">
+      <div class="cap"><b>${pad(i + 6)} · Carrossel da home</b><span>1200 × 400 px · ${d.print}</span></div>
+      <div class="frame tall"><div class="banner b-400" style="${style(d)}">
+        <img class="photo left" src="${d.photo}" alt="${d.alt}">
+        <div class="photo-edge"></div>
+        <div class="content right">
+          <img class="logo" src="assets/korav_white.png" alt="KORAV">
+          <div class="eyebrow">${d.line} · 2026</div>
+          <h1>${call(d)}</h1>
+          <div class="sub">${spec(d)}</div>
+          <a class="cta" href="#">Conheça a coleção <span class="arw">→</span></a>
+        </div>
+      </div></div>
+    </div>`;
+
+  document.getElementById('deck').innerHTML =
+    STRIPS.map(stripCard).join('') + TALLS.map(tallCard).join('');
+
+  const btn = document.getElementById('zoom');
+  btn.addEventListener('click', () => {
+    document.body.classList.toggle('full');
+    btn.textContent = document.body.classList.contains('full')
+      ? 'Voltar ao preview'
+      : 'Tamanho real (1200 px)';
+  });
+
+  /* ?export=1 … 15 */
+  const exp = new URLSearchParams(location.search).get('export');
+  if (exp) {
+    const n = Math.max(1, Math.min(15, parseInt(exp, 10) || 1));
+    document.documentElement.classList.add('exp');
+    document.body.classList.add('full');
+    document.querySelectorAll('.frame').forEach((f, i) => f.classList.toggle('on', i === n - 1));
+  }
+</script>
+</body>
+</html>
