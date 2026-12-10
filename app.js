@@ -764,9 +764,17 @@ function downloadShareCard() {
     "banner_faixa_rebellion_1200x160.png",
     "banner_faixa_virtualmuse_1200x160.png"
   ];
+  // SLOT 4/5 — verticais laterais (trocar por arquivos reais quando chegarem)
+  const VERTICAL_DIR = "verticais/";
+  const VERTICAL_FILES = [
+    "banner_vertical_160x600_placeholder.svg"
+  ];
   const stamped = f =>
     f.replace("banner_400_", "").replace("banner_faixa_", "")
-     .replace("_1200x400.png", "").replace("_1200x160.png", "");
+     .replace("banner_vertical_", "")
+     .replace("_1200x400.png", "").replace("_1200x160.png", "")
+     .replace("_320x1200.png", "").replace("_160x600.png", "")
+     .replace("_160x600_placeholder.svg", "");
 
   function pick(pool, excludeStamp) {
     const ok = pool.filter(f => stamped(f) !== excludeStamp);
@@ -799,6 +807,28 @@ function downloadShareCard() {
     if (resImg) {
       resImg.src = `assets/banners/${resultFile}`;
       resImg.alt = "KORAV — " + stamped(resultFile).toUpperCase();
+    }
+
+    // 4/5) verticais laterais — sorteio sem repetir estampa entre si nem com o carrossel
+    const leftImg = document.getElementById("koravSideLeftImg");
+    const rightImg = document.getElementById("koravSideRightImg");
+    if (leftImg && VERTICAL_FILES.length) {
+      let leftFile = pick(VERTICAL_FILES, carouselStamp);
+      let guard = 0;
+      while (stamped(leftFile) === "") leftFile = VERTICAL_FILES[Math.floor(Math.random() * VERTICAL_FILES.length)], guard++;
+      if (guard > 50) leftFile = VERTICAL_FILES[0];
+      if (leftImg) {
+        leftImg.src = `assets/banners/${VERTICAL_DIR}${leftFile}`;
+        if (stamped(leftFile)) leftImg.alt = "KORAV — " + stamped(leftFile).toUpperCase();
+      }
+      if (rightImg) {
+        let rightFile = pick(VERTICAL_FILES, stamped(leftFile));
+        if (stamped(rightFile) === stamped(leftFile) && VERTICAL_FILES.length > 1) {
+          rightFile = VERTICAL_FILES.find(f => stamped(f) !== stamped(leftFile)) || rightFile;
+        }
+        rightImg.src = `assets/banners/${VERTICAL_DIR}${rightFile}`;
+        if (stamped(rightFile)) rightImg.alt = "KORAV — " + stamped(rightFile).toUpperCase();
+      }
     }
     // devolve o índice p/ o carrossel continuar a partir dele
     return carIdx;
