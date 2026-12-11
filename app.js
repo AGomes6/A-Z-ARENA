@@ -822,6 +822,7 @@ function downloadShareCard() {
       while (stamped(leftFile) === "") leftFile = VERTICAL_FILES[Math.floor(Math.random() * VERTICAL_FILES.length)], guard++;
       if (guard > 50) leftFile = VERTICAL_FILES[0];
       if (leftImg) {
+        leftImg.onerror = function () { this.onerror = null; this.src = `assets/banners/${VERTICAL_DIR}${VERTICAL_FILES[1] || VERTICAL_FILES[0]}`; };
         leftImg.src = `assets/banners/${VERTICAL_DIR}${leftFile}`;
         if (stamped(leftFile)) leftImg.alt = "KORAV — " + stamped(leftFile).toUpperCase();
       }
@@ -830,6 +831,7 @@ function downloadShareCard() {
         if (stamped(rightFile) === stamped(leftFile) && VERTICAL_FILES.length > 1) {
           rightFile = VERTICAL_FILES.find(f => stamped(f) !== stamped(leftFile)) || rightFile;
         }
+        rightImg.onerror = function () { this.onerror = null; this.src = `assets/banners/${VERTICAL_DIR}${VERTICAL_FILES[0]}`; };
         rightImg.src = `assets/banners/${VERTICAL_DIR}${rightFile}`;
         if (stamped(rightFile)) rightImg.alt = "KORAV — " + stamped(rightFile).toUpperCase();
       }
