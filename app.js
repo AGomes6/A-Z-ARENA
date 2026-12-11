@@ -764,14 +764,18 @@ function downloadShareCard() {
     "banner_faixa_rebellion_1200x160.png",
     "banner_faixa_virtualmuse_1200x160.png"
   ];
-  // SLOT 4/5 — verticais laterais (trocar por arquivos reais quando chegarem)
+  // SLOT 4/5 — verticais laterais (artes reais 160x600 em assets/banners/verticais/)
   const VERTICAL_DIR = "verticais/";
   const VERTICAL_FILES = [
-    "banner_vertical_160x600_placeholder.svg"
+    "banner_vert_bellator_160x600.png",
+    "banner_vert_doom_160x600.png",
+    "banner_vert_synthesis_160x600.png",
+    "banner_vert_tianlong_160x600.png",
+    "banner_vert_virtualmuse_160x600.png"
   ];
   const stamped = f =>
     f.replace("banner_400_", "").replace("banner_faixa_", "")
-     .replace("banner_vertical_", "")
+     .replace("banner_vert_", "").replace("banner_vertical_", "")
      .replace("_1200x400.png", "").replace("_1200x160.png", "")
      .replace("_320x1200.png", "").replace("_160x600.png", "")
      .replace("_160x600_placeholder.svg", "");

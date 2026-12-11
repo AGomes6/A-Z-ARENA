@@ -521,9 +521,9 @@ input[type="text"]:focus {
     display: block;
     position: relative;
     width: 100%;
-    height: calc(100vh - 140px);
-    max-height: 640px;
-    min-height: 420px;
+    aspect-ratio: 160 / 600; /* proporção real da arte vertical */
+    height: auto;
+    max-height: calc(100vh - 140px);
     border-radius: 14px;
     overflow: hidden;
     border: 1px solid var(--border);
